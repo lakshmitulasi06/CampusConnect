@@ -1,0 +1,39 @@
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #a1b2e0, #581c87);
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: sans-serif;
+}
+.auth-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 350px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    text-align: center;
+}
+.toggle-btns { display: flex; margin-bottom: 20px; background: #eee; border-radius: 8px; }
+.toggle-btns button { flex: 1; border: none; padding: 10px; cursor: pointer; background: none; }
+.toggle-btns .active { background: white; border-radius: 8px; font-weight: bold; color: #581c87; }
+input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;}
+button.main-btn { width: 100%; padding: 12px; background: #581c87; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+/* App.css */
+.app-viewport {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    width: 100%;
+    display: flex;          /* Use Flexbox */
+    align-items: center;    /* Vertical Center */
+    justify-content: center; /* Horizontal Center */
+    padding: 20px;          /* Prevents boxes from touching screen edges on mobile */
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow-x: hidden;
+}

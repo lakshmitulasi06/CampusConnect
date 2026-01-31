@@ -1,0 +1,91 @@
+.form-content {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: slideUp 0.6s ease-out;
+}
+
+.form-content h2 { color: #302b63; margin-bottom: 25px; }
+
+.form-content input {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    background: #f8f9fa;
+    font-size: 16px; /* Prevents mobile zoom */
+}
+
+.main-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: transform 0.2s;
+}
+
+.main-btn:active { transform: scale(0.98); }
+
+.pass-box { position: relative; }
+.pass-box span {
+    position: absolute;
+    right: 15px;
+    top: 25px;
+    cursor: pointer;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.auth-footer {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.auth-footer span {
+    color: #764ba2;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: 0.3s;
+}
+
+.auth-footer span:hover {
+    color: #667eea;
+}
+/* Auth.css */
+.form-content {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    width: 100%;
+    /* Max width for Desktop, but can shrink for Mobile */
+    max-width: 400px; 
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: slideUp 0.6s ease-out;
+    /* Ensure box stays centered in the viewport */
+    margin: auto; 
+}
+
+/* Tablet and Mobile adjustment */
+@media (max-width: 480px) {
+    .form-content {
+        padding: 30px 20px; /* Smaller padding on small screens */
+        max-width: 90%;     /* Use more screen width on mobile */
+    }
+}
+
+/* ... keep the rest of your button and input CSS as it is ... */
