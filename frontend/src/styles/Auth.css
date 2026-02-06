@@ -1,91 +1,176 @@
+/* --- AUTH PAGE CONTAINER --- */
+.auth-page {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    /* You can replace this URL with your campus image */
+    background: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoXCav0mt0Lj9GzG007dbXdZdgybHDTv2YzQ&s'); 
+    background-size: cover;
+    background-position: center;
+}
+
+/* --- THE BLUR OVERLAY --- */
+.auth-page::before {
+    content: "";
+    position: absolute;
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3); /* Dims the image slightly for better contrast */
+    backdrop-filter: blur(10px);    /* Adjust px for more or less blur */
+    -webkit-backdrop-filter: blur(10px); 
+    z-index: 1;
+}
+
+/* --- SIMPLE & ATTRACTIVE FORM BOX --- */
 .form-content {
-    background: white;
-    padding: 40px;
+    position: relative;
+    z-index: 2; /* Ensures form is above the blur */
+    background: rgba(255, 255, 255, 0.98); 
+    padding: 45px 40px;
     border-radius: 24px;
     width: 100%;
-    max-width: 400px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    max-width: 400px; 
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     text-align: center;
-    animation: slideUp 0.6s ease-out;
+    animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    margin: auto;
 }
 
-.form-content h2 { color: #302b63; margin-bottom: 25px; }
+.form-content h2 {
+    color: #302b63;
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    letter-spacing: -0.5px;
+}
 
+/* --- INPUT FIELDS --- */
 .form-content input {
     width: 100%;
-    padding: 14px;
+    padding: 14px 16px;
     margin: 10px 0;
-    border: 1px solid #eee;
+    border: 1.5px solid #eceff1;
     border-radius: 12px;
-    background: #f8f9fa;
-    font-size: 16px; /* Prevents mobile zoom */
+    background: #fdfdfd;
+    font-size: 16px;
+    color: #333;
+    transition: all 0.3s ease;
+    box-sizing: border-box; /* Ensures padding doesn't break width */
 }
 
+.form-content input:focus {
+    outline: none;
+    border-color: #764ba2;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(118, 75, 162, 0.1);
+}
+
+/* --- BUTTONS --- */
 .main-btn {
     width: 100%;
-    padding: 14px;
+    padding: 15px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     border: none;
     border-radius: 12px;
-    font-weight: bold;
+    font-size: 16px;
+    font-weight: 600;
     cursor: pointer;
-    margin-top: 15px;
-    transition: transform 0.2s;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(118, 75, 162, 0.25);
 }
 
-.main-btn:active { transform: scale(0.98); }
+.main-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(118, 75, 162, 0.35);
+}
 
-.pass-box { position: relative; }
+.main-btn:active {
+    transform: translateY(0);
+}
+
+/* --- PASSWORD VISIBILITY BOX --- */
+.pass-box {
+    position: relative;
+    width: 100%;
+}
+
 .pass-box span {
     position: absolute;
     right: 15px;
-    top: 25px;
+    top: 50%;
+    transform: translateY(-50%);
     cursor: pointer;
+    color: #666;
+    font-size: 14px;
+    user-select: none;
 }
 
-@keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-}
+/* --- FOOTER LINKS --- */
 .auth-footer {
-    margin-top: 20px;
-    font-size: 0.9rem;
-    color: #666;
+    margin-top: 25px;
+    font-size: 0.95rem;
+    color: #636e72;
 }
 
 .auth-footer span {
     color: #764ba2;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
-    text-decoration: underline;
-    transition: 0.3s;
+    text-decoration: none;
+    margin-left: 5px;
+    transition: color 0.2s;
 }
 
 .auth-footer span:hover {
     color: #667eea;
-}
-/* Auth.css */
-.form-content {
-    background: white;
-    padding: 40px;
-    border-radius: 24px;
-    width: 100%;
-    /* Max width for Desktop, but can shrink for Mobile */
-    max-width: 400px; 
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    text-align: center;
-    animation: slideUp 0.6s ease-out;
-    /* Ensure box stays centered in the viewport */
-    margin: auto; 
+    text-decoration: underline;
 }
 
-/* Tablet and Mobile adjustment */
-@media (max-width: 480px) {
-    .form-content {
-        padding: 30px 20px; /* Smaller padding on small screens */
-        max-width: 90%;     /* Use more screen width on mobile */
+/* --- DELETE/DANGER BUTTONS --- */
+.delete-acc-btn {
+    background: none;
+    border: none;
+    color: #ff4757;
+    font-size: 13px;
+    margin-top: 15px;
+    cursor: pointer;
+    text-decoration: underline;
+    opacity: 0.8;
+}
+
+.delete-acc-btn:hover {
+    opacity: 1;
+}
+
+/* --- ANIMATIONS --- */
+@keyframes slideUp {
+    from { 
+        opacity: 0; 
+        transform: translateY(40px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
     }
 }
 
-/* ... keep the rest of your button and input CSS as it is ... */
+/* --- MOBILE RESPONSIVENESS --- */
+@media (max-width: 480px) {
+    .form-content {
+        max-width: 88%;
+        padding: 35px 25px;
+    }
+    
+    .form-content h2 {
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+}

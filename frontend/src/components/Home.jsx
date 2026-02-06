@@ -7,102 +7,147 @@ export default function Home() {
     const navigate = useNavigate();
     const location = useLocation();
     
-    // Get username from login, fallback to "User" if not found
-    const username = location.state?.username || "User";
-    
-    // UI States
+    // --- USER IDENTITY ---
+    const [username, setUsername] = useState(
+        location.state?.username || localStorage.getItem('smart_user') || "User"
+    );
+    const [userEmail, setUserEmail] = useState(
+        location.state?.email || localStorage.getItem('smart_email') || ""
+    );
+
+    // UI & Filter States
     const [showDropdown, setShowDropdown] = useState(false);
-    const [view, setView] = useState('menu'); // 'menu', 'lost', or 'found'
+    const [view, setView] = useState('menu'); 
     const [items, setItems] = useState([]); 
     const [description, setDescription] = useState('');
+    const [category, setCategory] = useState("Electronics"); // Default for upload dropdown
+    const [activeFilter, setActiveFilter] = useState(null); // NULL ensures nothing shows initially
     const [isUploading, setIsUploading] = useState(false);
+    const [activeContactId, setActiveContactId] = useState(null); 
 
-    // Fetch items when component mounts
+    // Profile States
+    const [userData, setUserData] = useState({
+        branch: "",
+        year: "",
+        contact: ""
+    });
+
+    // Categories List
+    const categories = ["Electronics", "Documents", "Accessories", "Clothing", "Others"];
+
     useEffect(() => {
+        if (location.state?.email) {
+            setUserEmail(location.state.email);
+            localStorage.setItem('smart_email', location.state.email);
+        }
         fetchItems();
-    }, []);
+        if (userEmail) fetchUserProfile();
+    }, [userEmail, location.state]);
 
     const fetchItems = async () => {
         try {
             const res = await axios.get('http://localhost:5000/api/items');
             setItems(res.data);
-        } catch (err) {
-            console.error("Error fetching items from server");
-        }
+        } catch (err) { console.error("Error fetching items"); }
+    };
+
+    const fetchUserProfile = async () => {
+        try {
+            const res = await axios.get(`http://localhost:5000/api/user/${userEmail}`);
+            if (res.data) {
+                setUserData({
+                    branch: res.data.branch || "",
+                    year: res.data.year || "",
+                    contact: res.data.contact || ""
+                });
+            }
+        } catch (err) { console.error("Error fetching profile"); }
+    };
+
+    const saveProfile = async () => {
+        try {
+            const res = await axios.put('http://localhost:5000/api/user/update', {
+                email: userEmail,
+                branch: userData.branch,
+                year: userData.year,
+                contact: userData.contact
+            });
+            if(res.data) {
+                setUserData(res.data); 
+                alert("Profile Info Updated Successfully!");
+            }
+        } catch (err) { alert("Update failed."); }
+    };
+
+    const deleteAccount = async () => {
+        if (!window.confirm("FINAL WARNING: Delete account and all posts?")) return;
+        try {
+            const res = await axios.delete(`http://localhost:5000/api/user/delete/${userEmail}`);
+            if (res.data.success) {
+                localStorage.clear();
+                navigate('/signin');
+            }
+        } catch (err) { alert("Failed to delete account."); }
     };
 
     const handleFileUpload = async (e) => {
-        // 1. Validate Description
-        if (!description.trim()) {
-            alert("Please provide a description of the item first!");
+        if (!description.trim()) return alert("Enter a description.");
+        if (!userData.contact) {
+            alert("Please save your Contact Number in Profile Info first!");
+            setView('profile');
             return;
         }
 
         const file = e.target.files[0];
-        
-        // 2. Validate File Size (15MB Limit)
-        if (file && file.size > 15 * 1024 * 1024) {
-            alert("File is too large! Please keep images under 15MB.");
-            return;
-        }
-
         if (file) {
             setIsUploading(true);
             const reader = new FileReader();
-            
             reader.onloadend = async () => {
                 const itemData = {
-                    type: view,           // 'lost' or 'found'
-                    image: reader.result, // Base64 image string
+                    type: view,
+                    category: category,
+                    image: reader.result,
                     uploader: username,
                     description: description,
-                    date: new Date().toLocaleString()
+                    date: new Date().toLocaleString(),
+                    contact: userData.contact 
                 };
-
                 try {
                     const res = await axios.post('http://localhost:5000/api/items', itemData);
-                    // Add new item to top of list immediately
                     setItems([res.data, ...items]);
-                    setDescription(''); // Clear input
-                    alert("Reported successfully!");
-                } catch (err) { 
-                    alert("Upload failed. Check server limits (Payload Too Large)."); 
-                } finally {
-                    setIsUploading(false);
-                }
+                    setDescription('');
+                    // Switch to the category of the item just uploaded to see it
+                    setActiveFilter(category); 
+                    alert("Item Posted Successfully!");
+                } catch (err) { alert("Upload failed."); }
+                finally { setIsUploading(false); }
             };
             reader.readAsDataURL(file);
         }
     };
 
     const deleteItem = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this report?")) return;
+        if (!window.confirm("Delete this post?")) return;
         try {
             await axios.delete(`http://localhost:5000/api/items/${id}`);
             setItems(items.filter(item => item._id !== id));
-        } catch (err) { 
-            alert("Delete failed"); 
-        }
+        } catch (err) { alert("Delete failed"); }
     };
 
-    const handleLogout = () => {
-        navigate('/signin');
+    const openWhatsApp = (num) => {
+        const cleanNum = num.toString().replace(/\D/g, ''); 
+        window.open(`https://wa.me/${cleanNum}`, '_blank');
     };
 
     return (
-        <div className="home-page">
-            {/* --- NAVIGATION BAR --- */}
+        <div className="home-page" onClick={() => setActiveContactId(null)}>
             <nav className="navbar">
                 <div className="nav-left">
-                    {view !== 'menu' && (
-                        <div className="back-arrow-btn" onClick={() => setView('menu')} title="Go Back">
-                            ←
-                        </div>
-                    )}
-                    <div className="logo" onClick={() => setView('menu')}>Smart Campus</div>
+                    {view !== 'menu' && <div className="back-arrow-btn" onClick={() => {setView('menu'); setActiveFilter(null);}}>←</div>}
+                    <div className="logo" onClick={() => {setView('menu'); setActiveFilter(null);}}>Smart Campus</div>
                 </div>
 
-                <div className="profile-section">
+                <div className="profile-section" onClick={(e) => e.stopPropagation()}>
                     <div className="avatar" onClick={() => setShowDropdown(!showDropdown)}>
                         {username.charAt(0).toUpperCase()}
                     </div>
@@ -110,92 +155,116 @@ export default function Home() {
                         <div className="dropdown-menu">
                             <p className="user-info">Hi, <strong>{username}</strong></p>
                             <hr />
-                            <button onClick={handleLogout} className="logout-btn">Logout</button>
+                            <button className="profile-btn" onClick={() => {setView('profile'); setShowDropdown(false)}}>👤 Profile Info</button>
+                            <button onClick={() => navigate('/signin')} className="logout-btn">Logout</button>
+                            <button onClick={deleteAccount} className="delete-acc-btn">🗑️ Delete Account</button>
                         </div>
                     )}
                 </div>
             </nav>
 
             <div className="content-container">
-                {/* --- MENU VIEW (Home Screen) --- */}
-                {view === 'menu' ? (
+                {view === 'profile' ? (
+                    <div className="profile-view-container">
+                        <h2 className="view-title">My Profile</h2>
+                        <div className="profile-card">
+                            <table className="profile-table">
+                                <tbody>
+                                    <tr><td><strong>Username</strong></td><td>{username}</td></tr>
+                                    <tr><td><strong>Email</strong></td><td>{userEmail}</td></tr>
+                                    <tr>
+                                        <td><strong>Branch</strong></td>
+                                        <td><input type="text" value={userData.branch} onChange={(e) => setUserData({...userData, branch: e.target.value})}/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Year</strong></td>
+                                        <td><input type="text" value={userData.year} onChange={(e) => setUserData({...userData, year: e.target.value})}/></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Contact</strong></td>
+                                        <td><input type="text" placeholder="91..." value={userData.contact} onChange={(e) => setUserData({...userData, contact: e.target.value})}/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button className="save-profile-btn" onClick={saveProfile}>Save Profile</button>
+                        </div>
+                    </div>
+                ) : view === 'menu' ? (
                     <div className="menu-fade-in">
                         <header className="welcome-header">
                             <h1>Campus Bulletin</h1>
-                            <p>Select a category to help or get help.</p>
+                            <p>Connect with your community.</p>
                         </header>
                         <div className="tab-container">
-                            <div className="tab-box" onClick={() => setView('lost')}>
-                                <div className="icon-circle">🔍</div>
-                                <h3>Lost Items</h3>
-                                <p>Report something you've lost</p>
-                            </div>
-                            <div className="tab-box" onClick={() => setView('found')}>
-                                <div className="icon-circle">🤝</div>
-                                <h3>Found Items</h3>
-                                <p>Post an item you've found</p>
-                            </div>
+                            <div className="tab-box" onClick={() => setView('lost')}><div className="icon-circle">🔍</div><h3>Lost Items</h3></div>
+                            <div className="tab-box" onClick={() => setView('found')}><div className="icon-circle">🤝</div><h3>Found Items</h3></div>
                         </div>
                     </div>
                 ) : (
-                    /* --- DETAIL VIEW (Lost/Found Lists) --- */
                     <div className="detail-view-fade">
-                        <h2 className="view-title">{view === 'lost' ? '🔍 Lost Items' : '🤝 Found Items'}</h2>
+                        <h2 className="view-title">{view.toUpperCase()} ITEMS</h2>
                         
-                        {/* Post Form */}
+                        {/* --- UPLOAD SECTION --- */}
                         <div className="upload-card">
-                            <h3>Post a {view} item</h3>
-                            <input 
-                                type="text" 
-                                placeholder="Describe the item (e.g. Red iPhone 13, Black keys)..." 
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                className="desc-input"
-                            />
-                            <label className={`upload-label ${(!description.trim() || isUploading) ? 'disabled-label' : ''}`}>
-                                {isUploading ? "Processing..." : "📷 Select Image & Upload"}
-                                <input 
-                                    type="file" 
-                                    accept="image/*" 
-                                    onChange={handleFileUpload} 
-                                    hidden 
-                                    disabled={!description.trim() || isUploading} 
-                                />
+                            <div className="upload-inputs">
+                                <input type="text" placeholder="Item name/description..." value={description} onChange={(e) => setDescription(e.target.value)} className="desc-input" />
+                                <select className="category-dropdown" value={category} onChange={(e) => setCategory(e.target.value)}>
+                                    {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                                </select>
+                            </div>
+                            <label className="upload-label">
+                                {isUploading ? "Uploading..." : "📷 Upload Image"}
+                                <input type="file" accept="image/*" onChange={handleFileUpload} hidden />
                             </label>
                         </div>
 
-                        {/* Items Grid */}
+                        {/* --- FILTER BAR (No "All" Button) --- */}
+                        <p className="filter-instruction">Select a category to view items:</p>
+                        <div className="filter-scroll-container">
+                            {categories.map(cat => (
+                                <button key={cat} className={`filter-btn ${activeFilter === cat ? 'active' : ''}`} onClick={() => setActiveFilter(cat)}>
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* --- FILTERED ITEMS GRID --- */}
                         <div className="items-grid">
-                            {items.filter(i => i.type === view).length === 0 ? (
-                                <p className="no-items">No items reported here yet.</p>
+                            {!activeFilter ? (
+                                <div className="no-items-msg">Please select a category above to see the {view} items.</div>
+                            ) : items.filter(i => i.type === view && i.category === activeFilter).length > 0 ? (
+                                items
+                                    .filter(i => i.type === view && i.category === activeFilter)
+                                    .map(item => (
+                                        <div key={item._id} className="item-card">
+                                            <div className="item-image-container">
+                                                <div className="category-tag">{item.category}</div>
+                                                <img src={item.image} alt="Item" className="item-img" />
+                                                <div className="item-description-overlay">{item.description}</div>
+                                            </div>
+                                            <div className="item-details-footer">
+                                                <div className="uploader-info" onClick={(e) => { e.stopPropagation(); setActiveContactId(item._id); }}>
+                                                    <div className="small-avatar">{item.uploader.charAt(0).toUpperCase()}</div>
+                                                    {activeContactId === item._id && (
+                                                        <div className="contact-popup-card">
+                                                            <p><strong>Contact Info:</strong></p>
+                                                            <p>{item.contact || "Not Provided"}</p>
+                                                            {item.contact && <button onClick={() => openWhatsApp(item.contact)} className="mini-wa-btn">WhatsApp</button>}
+                                                        </div>
+                                                    )}
+                                                    <div>
+                                                        <p className="uploader-name">{item.uploader}</p>
+                                                        <p className="upload-date">{item.date}</p>
+                                                    </div>
+                                                </div>
+                                                {item.uploader === username && (
+                                                    <button className="delete-icon" onClick={() => deleteItem(item._id)}>🗑️</button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))
                             ) : (
-                                items.filter(i => i.type === view).map(item => (
-                                    <div key={item._id} className="item-card">
-                                        <div className="item-image-container">
-                                            <img src={item.image} alt="Reported Item" className="item-img" />
-                                            <div className="item-description-overlay">
-                                                {item.description}
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="item-details-footer">
-                                            <div className="uploader-info">
-                                                <div className="small-avatar">
-                                                    {item.uploader.charAt(0).toUpperCase()}
-                                                </div>
-                                                <div>
-                                                    <p className="uploader-name">{item.uploader}</p>
-                                                    <p className="upload-date">{item.date || "Recently"}</p>
-                                                </div>
-                                            </div>
-                                            {item.uploader === username && (
-                                                <button className="delete-icon" onClick={() => deleteItem(item._id)} title="Delete Post">
-                                                    🗑️
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))
+                                <div className="no-items-msg">No {view} items found in "{activeFilter}".</div>
                             )}
                         </div>
                     </div>
